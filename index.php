@@ -99,11 +99,6 @@ function escapeHtml(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-
-function normalizeForSearch(string $value): string
-{
-    return function_exists('mb_strtolower') ? mb_strtolower($value, 'UTF-8') : strtolower($value);
-}
 ?>
 <!doctype html>
 <html lang="ru">
@@ -536,14 +531,14 @@ function normalizeForSearch(string $value): string
                         };
                         ?>
                         <tr
-                            data-created_at="<?= escapeHtml(normalizeForSearch($deal['created_at'])) ?>"
-                            data-deal_id="<?= escapeHtml(normalizeForSearch($deal['deal_id'])) ?>"
-                            data-status="<?= escapeHtml(normalizeForSearch($deal['status'])) ?>"
-                            data-phone="<?= escapeHtml(normalizeForSearch($deal['phone'])) ?>"
-                            data-name="<?= escapeHtml(normalizeForSearch($deal['name'])) ?>"
-                            data-address="<?= escapeHtml(normalizeForSearch($deal['address'])) ?>"
-                            data-comment="<?= escapeHtml(normalizeForSearch($deal['comment'])) ?>"
-                            data-search="<?= escapeHtml(normalizeForSearch(implode(' ', [
+                            data-created_at="<?= escapeHtml($deal['created_at']) ?>"
+                            data-deal_id="<?= escapeHtml($deal['deal_id']) ?>"
+                            data-status="<?= escapeHtml($deal['status']) ?>"
+                            data-phone="<?= escapeHtml($deal['phone']) ?>"
+                            data-name="<?= escapeHtml($deal['name']) ?>"
+                            data-address="<?= escapeHtml($deal['address']) ?>"
+                            data-comment="<?= escapeHtml($deal['comment']) ?>"
+                            data-search="<?= escapeHtml(implode(' ', [
                                 $deal['created_at'],
                                 $deal['deal_id'],
                                 $deal['status'],
@@ -551,7 +546,7 @@ function normalizeForSearch(string $value): string
                                 $deal['name'],
                                 $deal['address'],
                                 $deal['comment'],
-                            ]))) ?>"
+                            ])) ?>"
                         >
                             <td><?= escapeHtml($deal['created_at']) ?></td>
                             <td><strong><?= escapeHtml($deal['deal_id']) ?></strong></td>
@@ -600,9 +595,11 @@ function normalizeForSearch(string $value): string
             let visibleCount = 0;
 
             rows.forEach((row) => {
-                const matchesGlobal = globalValue === '' || row.dataset.search.includes(globalValue);
+                const searchableText = normalize(row.dataset.search || '');
+                const matchesGlobal = globalValue === '' || searchableText.includes(globalValue);
                 const matchesFilters = filters.every((filter) => {
-                    return filter.value === '' || row.dataset[filter.field].includes(filter.value);
+                    const cellValue = normalize(row.dataset[filter.field] || '');
+                    return filter.value === '' || cellValue.includes(filter.value);
                 });
                 const isVisible = matchesGlobal && matchesFilters;
 
